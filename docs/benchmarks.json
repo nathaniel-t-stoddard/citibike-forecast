@@ -1,0 +1,43 @@
+{
+  "train": [
+    "2026-08-31 01:45:00",
+    "2026-11-15 23:45:00"
+  ],
+  "test": [
+    "2026-11-16 00:00:00",
+    "2026-11-30 22:00:00"
+  ],
+  "stations": 2354,
+  "test_rows": 3373282,
+  "busy_rows": 1009004,
+  "horizons": {
+    "30": {
+      "all": {
+        "model": 0.74,
+        "no_change": 0.765,
+        "profile": 0.831,
+        "band_coverage": 0.911
+      },
+      "busy": {
+        "model": 1.674,
+        "no_change": 1.761,
+        "profile": 1.804,
+        "band_coverage": 0.882
+      }
+    },
+    "60": {
+      "all": {
+        "model": 1.121,
+        "no_change": 1.195,
+        "profile": 1.232,
+        "band_coverage": 0.901
+      },
+      "busy": {
+        "model": 2.437,
+        "no_change": 2.672,
+        "profile": 2.617,
+        "band_coverage": 0.866
+      }
+    }
+  }
+}

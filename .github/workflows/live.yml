@@ -1,0 +1,44 @@
+# Every 10 minutes: read the Citi Bike feed, score forecasts that came due, make new ones,
+# and publish the state to the `data` branch (one commit, replaced each run).
+# The portfolio reads summary.json and live.json from that branch.
+name: Live forecast
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: live
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the current state
+        uses: actions/checkout@v4
+        with:
+          ref: data
+          path: state
+        continue-on-error: true # the first run creates the branch
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --no-dev
+      - run: mkdir -p state && uv run python -m citibike_forecast.live --state state
+      - name: Publish
+        working-directory: state
+        run: |
+          rm -rf .git
+          git init -q -b data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Live forecast $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data
