@@ -1,11 +1,16 @@
-# Every 10 minutes: read the Citi Bike feed, score forecasts that came due, make new ones,
-# and publish the state to the `data` branch (one commit, replaced each run).
+# Every 5 minutes: read the Citi Bike feed, score forecasts that came due, make new ones,
+# and publish the state to the `data` branch (one commit, replaced each time).
 # The portfolio reads summary.json and live.json from that branch.
+#
+# GitHub starts frequent schedules late and irregularly (35-60 minutes apart in practice),
+# and the model needs snapshots from 30 and 60 minutes back. So each run loops for about
+# 50 minutes, and the next scheduled run queues behind it (concurrency group below),
+# which keeps the snapshots close to continuous.
 name: Live forecast
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/20 * * * *"
   workflow_dispatch:
 
 concurrency:
@@ -18,7 +23,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 58
     steps:
       - uses: actions/checkout@v4
       - name: Check out the current state
@@ -31,14 +36,23 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --frozen --no-dev
-      - run: mkdir -p state && uv run python -m citibike_forecast.live --state state
-      - name: Publish
-        working-directory: state
+      - name: Forecast and publish every 5 minutes for about 50 minutes
         run: |
-          rm -rf .git
-          git init -q -b data
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -qm "Live forecast $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data
+          mkdir -p state
+          end=$(( $(date +%s) + 50 * 60 ))
+          while :; do
+            uv run python -m citibike_forecast.live --state state || echo "::warning::live step failed; retrying next round"
+            (
+              cd state
+              rm -rf .git
+              git init -q -b data
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git add -A
+              git commit -qm "Live forecast $(date -u +%Y-%m-%dT%H:%MZ)" || exit 0
+              git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data
+            ) || echo "::warning::publish failed; retrying next round"
+            next=$(( ( $(date +%s) / 300 + 1 ) * 300 + 20 ))
+            [ "$next" -gt "$end" ] && break
+            sleep $(( next - $(date +%s) ))
+          done

@@ -3,7 +3,7 @@
 Live 30- and 60-minute forecasts of bike availability at every Citi Bike station in New York,
 scored in public against what actually happened.
 
-Every 10 minutes a GitHub Actions job reads Citi Bike's public station feed, records each
+Every 5 minutes a GitHub Actions job reads Citi Bike's public station feed, records each
 station's count, scores the forecasts that came due, and makes new ones. Each forecast is
 compared with the simplest possible baseline, "the count won't change". If the model loses on
 a given day, the scoreboard says so.
@@ -14,7 +14,7 @@ a given day, the scoreboard says so.
 flowchart LR
   trips[("Trip history<br/>s3.amazonaws.com/tripdata")] --> train["train.py<br/>flows, profiles, LightGBM"]
   train --> models[("models/<br/>point + 10th/90th percentile")]
-  feed["Citi Bike feed<br/>(GBFS, every 10 min)"] --> live["live.py"]
+  feed["Citi Bike feed<br/>(GBFS, every 5 min)"] --> live["live.py"]
   models --> live
   live --> state[("data branch<br/>snapshots, predictions, scores")]
   state --> site["Portfolio<br/>summary.json, live.json"]

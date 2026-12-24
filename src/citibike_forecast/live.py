@@ -1,6 +1,6 @@
 """One live run: read the station feed, score earlier forecasts, make new ones, publish JSON.
 
-Run every 10 minutes by .github/workflows/live.yml. State lives in a directory (the `data`
+Run every 5 minutes by .github/workflows/live.yml. State lives in a directory (the `data`
 branch in production):
 
     snapshots/YYYY-MM-DD.csv.gz    every station's count at every run (future training data)
@@ -10,7 +10,7 @@ branch in production):
     summary.json                   scoreboard and a few featured stations (home page)
 
 A forecast is scored against the snapshot closest to its target time, if one is within
-SCORE_TOLERANCE; runs are not exactly 10 minutes apart. The baseline it must beat is "no
+SCORE_TOLERANCE; runs are not exactly 5 minutes apart. The baseline it must beat is "no
 change": the count when the forecast was made.
 """
 
