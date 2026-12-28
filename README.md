@@ -1,5 +1,9 @@
 # Citi Bike forecast
 
+
+![Live Citi Bike Forecast preview: the app beside its headline result](docs/images/social-preview.png)
+
+[Live forecast](https://nathaniel-stoddard.com/forecast) · [Portfolio](https://nathaniel-stoddard.com)
 Live 30- and 60-minute forecasts of bike availability at every Citi Bike station in New York,
 scored in public against what actually happened.
 
